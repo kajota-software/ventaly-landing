@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BotonEnviar } from "@/app/[acceso]/BotonEnviar";
-import { STEPS, enlaceSaludo, etiqueta } from "@/content/lead-form";
+import { STEPS, enlaceSaludo, etiqueta, nombreCalificacion, nombreOrigen } from "@/content/lead-form";
 import { exigirRuta, requirePermiso, rutaPanel } from "@/lib/auth";
 import { clientes, leads } from "@/lib/db";
 import { ESTADOS } from "@/lib/estados";
@@ -40,6 +40,11 @@ export default async function DetalleLead({
     ? await (await clientes()).findOne({ lead_id: lead._id }, { projection: { _id: 1 } })
     : null;
   const nombre = lead.respuestas.nombre;
+  // Solo lo que respondió: quien llegó por el formulario corto no tiene todo.
+  const pasos = STEPS.map((s) => ({
+    title: s.title,
+    fields: s.fields.filter((f) => lead.respuestas[f.name]),
+  })).filter((s) => s.fields.length > 0);
   const origen = ORIGEN.filter(([k]) => lead.origen[k]);
 
   return (
@@ -52,8 +57,14 @@ export default async function DetalleLead({
         <div>
           <h1 className="panel__titulo">{nombre}</h1>
           <p className="muted">
-            {lead.respuestas.negocio} · {lead.calificado ? "Calificado" : "Taller"} ·{" "}
-            {fecha(lead.creado_en)}
+            {[
+              lead.respuestas.negocio,
+              nombreCalificacion(lead.calificado),
+              `Origen: ${nombreOrigen(lead.tipo_origen)}`,
+              fecha(lead.creado_en),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         <div className="acciones">
@@ -73,7 +84,7 @@ export default async function DetalleLead({
           )}
           <a
             className="btn btn--primary"
-            href={enlaceSaludo(nombre, lead.whatsapp_digitos, lead.calificado)}
+            href={enlaceSaludo(lead)}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -102,7 +113,12 @@ export default async function DetalleLead({
 
       <div className="detalle">
         <div>
-          {STEPS.map((s) => (
+          {lead.calificado === null && (
+            <p className="aviso">
+              Llegó por el formulario corto: todavía no respondió las preguntas del diagnóstico.
+            </p>
+          )}
+          {pasos.map((s) => (
             <section key={s.title} className="bloque">
               <h2>{s.title}</h2>
               <dl className="datos">
@@ -115,6 +131,19 @@ export default async function DetalleLead({
               </dl>
             </section>
           ))}
+          {(lead.contactos?.length ?? 0) > 0 && (
+            <section className="bloque">
+              <h2>Volvió a dejar sus datos</h2>
+              <dl className="datos">
+                {lead.contactos?.map((c) => (
+                  <div key={c.event_id}>
+                    <dt>{fecha(c.fecha)}</dt>
+                    <dd>{nombreOrigen(c.tipo)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           {origen.length > 0 && (
             <section className="bloque">
               <h2>De dónde llegó</h2>

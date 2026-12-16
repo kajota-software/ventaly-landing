@@ -5,6 +5,7 @@ import { config, waLink } from "@/site.config";
 
 export const metadata: Metadata = {
   title: "Política de privacidad · Ventaly",
+  alternates: { canonical: "/privacidad/" },
   description: "Cómo Ventaly recoge, usa y protege tus datos personales según la Ley 8968 de Costa Rica.",
 };
 
@@ -35,13 +36,18 @@ export default function Privacidad() {
               </li>
             </ul>
             <p>
+              Si nos escribís por WhatsApp desde la página, antes te pedimos solo tu nombre, tu
+              número y qué vendés.
+            </p>
+            <p>
               También registramos de qué anuncio o enlace llegaste (parámetros UTM) y datos
               de navegación mediante Meta Pixel y Google Analytics, que usan cookies.
             </p>
 
             <h2>Para qué los usamos</h2>
             <ul>
-              <li>Contactarte por WhatsApp para coordinar el diagnóstico.</li>
+              <li>Mostrarte el resultado de tu diagnóstico al terminar el formulario.</li>
+              <li>Contactarte por WhatsApp para conversar sobre tu caso.</li>
               <li>Preparar la llamada y saber si nuestro servicio te sirve.</li>
               <li>Medir qué anuncios funcionan y mejorar nuestras campañas.</li>
               <li>
@@ -54,7 +60,7 @@ export default function Privacidad() {
             <p>
               No vendemos, alquilamos ni compartimos tus datos con terceros para fines
               comerciales. Solo los procesan los proveedores que necesitamos para operar
-              (alojamiento web en Vercel, base de datos en MongoDB Atlas, avisos por correo con Resend, calendario, Meta y
+              (alojamiento web en Vercel, base de datos en MongoDB Atlas, avisos por correo con Resend, calendario con Calendly, Meta y
               Google), bajo sus propias políticas. Sus servidores pueden estar fuera de Costa Rica.
             </p>
 

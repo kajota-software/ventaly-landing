@@ -1,6 +1,7 @@
 import "server-only";
 import { MongoClient, type Db, type ObjectId } from "mongodb";
 import type { TipoMovimiento } from "@/content/contabilidad";
+import type { TipoOrigen } from "@/content/lead-form";
 import type { Moneda } from "./dinero";
 import type { Rol } from "./permisos";
 
@@ -28,7 +29,12 @@ export type Lead = {
   respuestas: Record<string, string>;
   /** Solo dígitos y con código de país, listo para wa.me. */
   whatsapp_digitos: string;
-  calificado: boolean;
+  /** null: entró por el formulario corto y faltan las respuestas que califican. */
+  calificado: boolean | null;
+  /** Falta en los leads viejos, que eran todos de diagnóstico. */
+  tipo_origen?: TipoOrigen;
+  /** Veces que volvió a dejar sus datos después de la primera. */
+  contactos?: { tipo: TipoOrigen; event_id: string; fecha: Date }[];
   estado: string;
   notas: Nota[];
   /** UTM, cookies de Meta, página y referrer. */
@@ -112,6 +118,7 @@ async function conectar(): Promise<Db> {
   await Promise.all([
     db.collection("leads").createIndex({ event_id: 1 }, { unique: true }),
     db.collection("leads").createIndex({ creado_en: -1 }),
+    db.collection("leads").createIndex({ whatsapp_digitos: 1, creado_en: -1 }),
     // Un lead se convierte en cliente una sola vez.
     db
       .collection("clientes")

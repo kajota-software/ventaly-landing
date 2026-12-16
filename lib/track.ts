@@ -17,12 +17,13 @@ declare global {
   }
 }
 
-export type PixelEvent = "PageView" | "ViewContent" | "Lead" | "Schedule";
+export type PixelEvent = "PageView" | "ViewContent" | "Lead" | "Contact" | "Schedule";
 
 const GA4_NAMES: Record<PixelEvent, string> = {
   PageView: "page_view",
   ViewContent: "view_item",
   Lead: "generate_lead",
+  Contact: "contact",
   Schedule: "schedule_call",
 };
 

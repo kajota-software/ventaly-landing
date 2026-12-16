@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { etiqueta } from "@/content/lead-form";
+import { etiqueta, nombreCalificacion } from "@/content/lead-form";
 import { exigirRuta, requirePermiso, rutaPanel } from "@/lib/auth";
 import { clientes, leads, movimientos, servicios } from "@/lib/db";
 import { dinero } from "@/lib/dinero";
@@ -169,7 +169,7 @@ export default async function Inicio({ params }: { params: Promise<{ acceso: str
                     <span className="fila__texto">
                       <strong>{l.respuestas.nombre}</strong>
                       <span>
-                        {l.calificado ? "Calificado" : "Taller"} ·{" "}
+                        {nombreCalificacion(l.calificado)} ·{" "}
                         {etiqueta("que_vende", l.respuestas.que_vende ?? "")}
                       </span>
                     </span>

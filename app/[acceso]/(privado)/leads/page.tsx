@@ -1,6 +1,6 @@
 import type { Filter } from "mongodb";
 import Link from "next/link";
-import { etiqueta, soloDigitos } from "@/content/lead-form";
+import { etiqueta, nombreCalificacion, nombreOrigen, soloDigitos } from "@/content/lead-form";
 import { exigirRuta, requirePermiso, rutaPanel } from "@/lib/auth";
 import { leads, type Lead } from "@/lib/db";
 import { ESTADOS, esEstado, nombreEstado } from "@/lib/estados";
@@ -20,12 +20,12 @@ export default async function Leads({ params, searchParams }: Props) {
   const sp = await searchParams;
   const uno = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const estado = esEstado(uno("estado")) ? uno("estado") : "";
-  const tipo = ["calificado", "taller"].includes(uno("tipo")) ? uno("tipo") : "";
+  const tipo = ["calificado", "taller", "sin_calificar"].includes(uno("tipo")) ? uno("tipo") : "";
   const q = uno("q").trim().slice(0, 80);
 
   // Búsqueda y tipo aplican también a los totales; el estado, solo a la lista.
   const base: Filter<Lead> = {};
-  if (tipo) base.calificado = tipo === "calificado";
+  if (tipo) base.calificado = tipo === "sin_calificar" ? null : tipo === "calificado";
   if (q) {
     const regex = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
     const digitos = soloDigitos(q);
@@ -93,9 +93,10 @@ export default async function Leads({ params, searchParams }: Props) {
           aria-label="Buscar por nombre, negocio o WhatsApp"
         />
         <select name="tipo" defaultValue={tipo} className="field__input" aria-label="Tipo de lead">
-          <option value="">Calificados y taller</option>
+          <option value="">Todos los tipos</option>
           <option value="calificado">Solo calificados</option>
           <option value="taller">Solo taller</option>
+          <option value="sin_calificar">Sin calificar</option>
         </select>
         <button type="submit" className="btn btn--dark">
           Buscar
@@ -125,16 +126,23 @@ export default async function Leads({ params, searchParams }: Props) {
                   <span>{l.respuestas.negocio}</span>
                 </span>
                 <span className="lead__datos">
-                  {etiqueta("que_vende", l.respuestas.que_vende)} ·{" "}
-                  {etiqueta("provincia", l.respuestas.provincia)}
+                  {[
+                    etiqueta("que_vende", l.respuestas.que_vende ?? ""),
+                    etiqueta("provincia", l.respuestas.provincia ?? ""),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                   <br />
-                  Inversión: {etiqueta("inversion", l.respuestas.inversion)}
+                  {l.respuestas.inversion
+                    ? `Inversión: ${etiqueta("inversion", l.respuestas.inversion)}`
+                    : l.respuestas.whatsapp}
                 </span>
                 <span className="lead__tags">
                   <span className="tag" data-estado={l.estado}>
                     {nombreEstado(l.estado)}
                   </span>
-                  <span className="tag">{l.calificado ? "Calificado" : "Taller"}</span>
+                  <span className="tag">{nombreCalificacion(l.calificado)}</span>
+                  <span className="tag">Origen: {nombreOrigen(l.tipo_origen)}</span>
                 </span>
                 <time className="lead__fecha" dateTime={l.creado_en.toISOString()}>
                   {fecha(l.creado_en)}

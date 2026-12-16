@@ -6,7 +6,7 @@ const GUARANTEES = [
   },
   {
     name: "Garantía de resultados.",
-    text: "Si en los primeros 30 días no llegan los clientes potenciales que acordamos, seguimos trabajando sin cobrarte la mensualidad hasta lograrlo. Solo pagás la publicidad.",
+    text: "Si en los primeros 30 días de campaña no llegan los clientes potenciales que acordamos, el siguiente mes de gestión va por nuestra cuenta. Solo pagás la publicidad.",
     note: "",
   },
 ];

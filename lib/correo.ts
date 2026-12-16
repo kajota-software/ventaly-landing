@@ -1,5 +1,5 @@
 import "server-only";
-import { STEPS, enlaceSaludo, etiqueta } from "@/content/lead-form";
+import { STEPS, enlaceSaludo, etiqueta, nombreCalificacion, nombreOrigen } from "@/content/lead-form";
 import type { Lead } from "./db";
 
 type Correo = { asunto: string; html: string; texto: string; idempotencia: string };
@@ -57,20 +57,21 @@ function escapar(v: string): string {
 }
 
 /** No incluye enlaces al panel: la ruta oculta no debe salir por correo. */
-export async function avisarLeadNuevo(lead: Lead): Promise<void> {
-  const { nombre, negocio } = lead.respuestas;
-  const tipo = lead.calificado ? "Calificado" : "Taller";
+export async function avisarLead(lead: Lead, eventId: string): Promise<void> {
+  const { nombre, negocio = "" } = lead.respuestas;
+  const tipo =
+    lead.calificado === null ? nombreOrigen(lead.tipo_origen) : nombreCalificacion(lead.calificado);
   const filas: [string, string][] = STEPS.flatMap((s) => s.fields)
-    .filter((f) => f.name !== "nombre" && f.name !== "negocio")
+    .filter((f) => f.name !== "nombre" && f.name !== "negocio" && lead.respuestas[f.name])
     .map((f) => [f.label, etiqueta(f.name, lead.respuestas[f.name])]);
   if (lead.origen.utm_campaign) filas.push(["Campaña", lead.origen.utm_campaign]);
-  const enlace = enlaceSaludo(nombre, lead.whatsapp_digitos, lead.calificado);
+  const enlace = enlaceSaludo(lead);
 
   await enviarAviso({
-    asunto: `Lead nuevo (${tipo.toLowerCase()}): ${nombre}`.replace(/\s+/g, " "),
-    idempotencia: `lead-${lead.event_id}`,
+    asunto: `Lead nuevo (${tipo}): ${nombre}`.replace(/\s+/g, " "),
+    idempotencia: `lead-${eventId}`,
     texto: [
-      `${nombre} · ${negocio}`,
+      [nombre, negocio].filter(Boolean).join(" · "),
       tipo,
       "",
       ...filas.map(([k, v]) => `${k} ${v}`),

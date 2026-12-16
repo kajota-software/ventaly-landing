@@ -15,7 +15,7 @@ export function Header({ ctaHref = "#diagnostico" }: Props) {
           />
         </Link>
         <a href={ctaHref} className="btn btn--dark">
-          Agendar diagnóstico
+          Diagnóstico gratis
         </a>
       </div>
     </header>

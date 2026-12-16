@@ -263,7 +263,7 @@ export default async function FichaCliente({
                 <h2>Lo que respondió en el formulario</h2>
                 <dl className="datos">
                   {STEPS.flatMap((s) => s.fields)
-                    .filter((f) => f.kind === "choice")
+                    .filter((f) => f.kind === "choice" && lead.respuestas[f.name])
                     .map((f) => (
                       <div key={f.name}>
                         <dt>{f.label}</dt>

@@ -37,7 +37,7 @@ export function CalendarEmbed() {
     const u = new URL(url);
     if (u.hostname.includes("calendly.com")) {
       u.searchParams.set("embed_type", "Inline");
-      u.searchParams.set("embed_domain", typeof window === "undefined" ? "" : window.location.hostname);
+      u.searchParams.set("embed_domain", new URL(config.SITE_URL).hostname);
       u.searchParams.set("hide_gdpr_banner", "1");
     }
     if (u.hostname.includes("cal.com")) u.searchParams.set("embed", "true");

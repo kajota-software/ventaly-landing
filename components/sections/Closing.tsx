@@ -9,8 +9,9 @@ export function Closing() {
             Más clientes. Menos curiosos.
           </h2>
           <p className="body-lg" data-reveal>
-            Agendá 20 minutos y te decimos si podemos ayudarte, cuántos clientes potenciales
-            esperar y cuánto costaría.
+            Respondé estas preguntas y mirá tu diagnóstico al terminar. Después revisamos tu caso y te
+            escribimos por WhatsApp para decirte cuántos clientes potenciales esperar y cuánto
+            costaría.
           </p>
         </div>
         <div className="form-card" data-reveal>

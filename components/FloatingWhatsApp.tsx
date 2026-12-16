@@ -7,6 +7,7 @@ export function FloatingWhatsApp() {
       href={waLink("Hola, quiero info del diagnóstico")}
       className="fab"
       data-fab
+      data-wa="whatsapp"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"

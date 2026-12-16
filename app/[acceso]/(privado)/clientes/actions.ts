@@ -33,10 +33,11 @@ export async function convertirEnCliente(leadId: string): Promise<void> {
         datos: {
           nombre: r.nombre,
           whatsapp: r.whatsapp,
-          negocio: r.negocio,
-          rubro: r.que_vende,
-          provincia: r.provincia,
-          presupuesto_anuncios: etiqueta("inversion", r.inversion),
+          // Un lead del formulario corto no trae todo: lo vacío se marca como pendiente.
+          negocio: r.negocio ?? "",
+          rubro: r.que_vende ?? "",
+          provincia: r.provincia ?? "",
+          presupuesto_anuncios: etiqueta("inversion", r.inversion ?? ""),
         },
         estado: "activo",
         mensualidad: null,

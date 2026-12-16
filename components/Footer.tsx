@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { config, waLink } from "@/site.config";
+import { WhatsAppModal } from "./WhatsAppModal";
 
 /** Solo se muestran las que están configuradas en el .env. */
 const REDES = [
@@ -8,12 +9,13 @@ const REDES = [
   { label: "Facebook", href: config.FACEBOOK_URL },
 ];
 
-export function Footer() {
+/** `directo`: el enlace a WhatsApp no pide datos (páginas de gracias, donde ya los dejó). */
+export function Footer({ directo = false }: { directo?: boolean }) {
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer__top">
-          <Link href="/" aria-label="Ventaly, inicio" style={{ width: "fit-content", borderRadius: 4 }}>
+          <Link href="/" aria-label="Ventaly, inicio" className="footer__inicio">
             <img
               className="footer__logo"
               src="/assets/logo/ventaly-logo-black.svg"
@@ -37,7 +39,12 @@ export function Footer() {
               </li>
             )}
             <li>
-              <a href={waLink()} target="_blank" rel="noopener noreferrer">
+              <a
+                href={waLink()}
+                data-wa={directo ? undefined : "whatsapp"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 WhatsApp
               </a>
             </li>
@@ -48,6 +55,7 @@ export function Footer() {
           <Link href="/privacidad/" prefetch={false}>Privacidad</Link>
         </div>
       </div>
+      {!directo && <WhatsAppModal />}
     </footer>
   );
 }

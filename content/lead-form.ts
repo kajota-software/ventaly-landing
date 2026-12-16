@@ -200,10 +200,66 @@ export function etiqueta(name: string, value: string): string {
   return value;
 }
 
+/* ---------- Formulario corto, antes de abrir WhatsApp ---------- */
+
+/** De dónde salió el lead: formulario de diagnóstico, enlace a WhatsApp o enlace del taller. */
+export type TipoOrigen = "diagnostico" | "whatsapp" | "taller";
+
+const CAMPOS_CORTOS = ["nombre", "whatsapp", "que_vende"];
+
+/** Las mismas preguntas y validaciones del formulario de diagnóstico, solo que menos. */
+export const PASO_CORTO: Step = {
+  title: "Antes de escribirnos",
+  fields: STEPS.flatMap((s) => s.fields).filter((f) => CAMPOS_CORTOS.includes(f.name)),
+};
+
+/** Mensaje con el que la persona llega a nuestro WhatsApp. */
+export function mensajeContacto(tipo: TipoOrigen, nombre: string, rubro: string): string {
+  const negocio =
+    rubro && rubro !== "otro"
+      ? `Tengo un negocio de ${etiqueta("que_vende", rubro).toLowerCase()}`
+      : "Tengo un negocio";
+  return `Hola, soy ${nombre}. ${negocio} y quiero ${
+    tipo === "taller" ? "info del taller 1:1" : "más información"
+  }.`;
+}
+
+/* ---------- Textos del panel y del aviso por correo ---------- */
+
+const ORIGENES: Record<TipoOrigen, string> = {
+  diagnostico: "Diagnóstico",
+  whatsapp: "WhatsApp",
+  taller: "Taller",
+};
+
+/** Los leads anteriores al formulario corto no tienen tipo: todos eran de diagnóstico. */
+export function nombreOrigen(tipo: TipoOrigen | undefined): string {
+  return ORIGENES[tipo ?? "diagnostico"];
+}
+
+/** null: todavía no respondió las preguntas de inversión y venta típica. */
+export function nombreCalificacion(calificado: boolean | null): string {
+  if (calificado === null) return "Sin calificar";
+  return calificado ? "Calificado" : "Taller";
+}
+
+type LeadSaludo = {
+  respuestas: Record<string, string>;
+  whatsapp_digitos: string;
+  calificado: boolean | null;
+  tipo_origen?: TipoOrigen;
+};
+
 /** Enlace de WhatsApp hacia el lead, con el saludo ya escrito. Lo usan el panel y el aviso por correo. */
-export function enlaceSaludo(nombre: string, digitos: string, calificado: boolean): string {
-  const saludo = `Hola ${nombre.split(/\s+/)[0]}, te escribimos de Ventaly. Vimos que llenaste el formulario ${
-    calificado ? "para tu diagnóstico gratis" : "y queremos contarte del taller 1:1"
-  }. ¿Cómo estás?`;
-  return `https://wa.me/${digitos}?text=${encodeURIComponent(saludo)}`;
+export function enlaceSaludo(lead: LeadSaludo): string {
+  const motivo =
+    lead.calificado === null
+      ? lead.tipo_origen === "taller"
+        ? "Vimos que querés info del taller 1:1"
+        : "Vimos que querés más información"
+      : `Vimos que llenaste el formulario ${
+          lead.calificado ? "para tu diagnóstico gratis" : "y queremos contarte del taller 1:1"
+        }`;
+  const saludo = `Hola ${lead.respuestas.nombre.split(/\s+/)[0]}, te escribimos de Ventaly. ${motivo}. ¿Cómo estás?`;
+  return `https://wa.me/${lead.whatsapp_digitos}?text=${encodeURIComponent(saludo)}`;
 }

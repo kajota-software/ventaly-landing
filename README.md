@@ -75,7 +75,22 @@ Tres pasos. `POST /api/leads/` valida todo en el servidor y guarda en la colecci
 `MONGODB_DB`: `respuestas`, `calificado`, `estado`, `notas`, `origen` (UTM, `fbp`/`fbc`, página, referrer),
 `event_id` y fechas. El `event_id` es único: un reintento no duplica el lead.
 
-Calificado (inversión ≥ ₡200.000 y venta típica ≥ ₡30.000) → `/gracias`; si no → `/gracias-taller`.
+Calificado (inversión ≥ ₡200.000 y venta típica ≥ ₡30.000) → `/gracias`; si no → `/gracias-taller`. Las dos muestran el diagnóstico
+(`components/Resultado.tsx`), que sale de reglas fijas en `content/diagnostico.ts` con las respuestas guardadas en
+`sessionStorage`. Sesiones, precio y nota del taller: `content/taller.ts`.
 
 Al guardar un lead nuevo sale un aviso con Resend a `AVISOS_CORREO` (`lib/correo.ts`). Si falla, el lead igual
 queda guardado y el error aparece en los registros del servidor.
+
+### Formulario corto de WhatsApp
+
+Los enlaces con `data-wa="whatsapp"` o `data-wa="taller"` abren `components/WhatsAppModal.tsx`, que guarda en la
+misma API con `tipo_origen` y abre WhatsApp aunque el guardado falle. Un número repetido no crea otro lead: se
+agrega a `contactos`. Sin las respuestas del diagnóstico, `calificado` es `null` ("Sin calificar"). Si después
+llena el diagnóstico con el mismo número, se completa ese lead. Mide `Contact`; `Lead` es solo del diagnóstico.
+
+## SEO
+
+Dominio en un solo lugar: `SITE_URL` en `site.config.ts`. Título, descripción y datos estructurados en
+`app/(sitio)/page.tsx`; lo que se ve al compartir, en `app/layout.tsx`. La ruta del panel no se pone en
+`robots.txt`, porque es público.

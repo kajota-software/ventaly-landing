@@ -1,10 +1,14 @@
 const QUESTIONS = [
   {
+    q: "¿Cómo consigo más clientes para mi negocio?",
+    a: "Con tres cosas: que la persona correcta te vea, que entienda qué ofrecés antes de escribirte y que le des seguimiento si no compra de una vez. Eso es lo que armamos en Ventaly, para negocios de todo Costa Rica.",
+  },
+  {
     q: "¿Por qué no mandan los anuncios directo a WhatsApp?",
     a: "Porque llenan tu WhatsApp de curiosos. Primero la persona ve tu página, entiende qué ofrecés y responde unas preguntas. Así te escribe quien de verdad está interesado.",
   },
   {
-    q: "¿Cuánto tengo que invertir en publicidad?",
+    q: "¿Cuánto cuesta la publicidad en Facebook e Instagram?",
     a: "Depende de tu negocio. Lo mínimo con lo que trabajamos son ₡200.000 al mes, que pagás directo a Facebook con tu tarjeta.",
   },
   {
@@ -13,7 +17,7 @@ const QUESTIONS = [
   },
   {
     q: "¿En cuánto tiempo veo resultados?",
-    a: "La página y las campañas quedan listas en unos 10 días. El bono de reactivación puede traer ventas desde la primera semana.",
+    a: "La página y las campañas quedan listas en unos 10 días. Después, los primeros 30 días sirven para medir y ajustar.",
   },
   {
     q: "¿Ustedes responden mis mensajes?",

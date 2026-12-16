@@ -54,6 +54,7 @@ export function Fit() {
               <a
                 className="link"
                 href={waLink("Hola, quiero info del taller 1:1")}
+                data-wa="taller"
                 target="_blank"
                 rel="noopener noreferrer"
               >

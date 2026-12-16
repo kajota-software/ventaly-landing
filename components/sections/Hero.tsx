@@ -10,8 +10,8 @@ export function Hero() {
             Clientes listos para comprar en tu WhatsApp. No curiosos.
           </h1>
           <p className="body-lg hero__sub">
-            Armamos todo el camino: anuncios que atraen, una página que explica y filtra, y
-            seguimiento para quien no escribió. A tu WhatsApp solo llega gente interesada.
+            Armamos todo el camino: anuncios en Facebook e Instagram que atraen, una página que
+            explica y filtra, y seguimiento para quien no escribió. A tu WhatsApp solo llega gente interesada.
           </p>
           <div className="hero__cta">
             <a href="#diagnostico" className="btn btn--primary">

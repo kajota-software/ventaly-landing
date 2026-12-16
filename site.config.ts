@@ -18,8 +18,8 @@ export const config = {
   /** Número en formato internacional, solo dígitos. Ej.: "50688887777" */
   WHATSAPP_NUMBER: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
 
-  /** URL del calendario para embeber en /gracias (Calendly o Cal.com). */
-  CALENDAR_URL: process.env.NEXT_PUBLIC_CALENDAR_URL ?? "",
+  /** Calendario opcional de /gracias (Calendly o Cal.com). */
+  CALENDAR_URL: process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.com/ventalycr",
 
   /** ID del Meta Pixel. Ej.: "123456789012345" */
   PIXEL_ID: process.env.NEXT_PUBLIC_PIXEL_ID ?? "",

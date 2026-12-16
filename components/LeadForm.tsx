@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { STEPS, validateStep, type LeadErrors } from "@/content/lead-form";
+import { guardarRespuestas } from "@/content/diagnostico";
+import { STEPS, etiqueta, validateStep, type LeadErrors } from "@/content/lead-form";
 import { waLink } from "@/site.config";
+import { CampoForm } from "./CampoForm";
+import { CargaDiagnostico, MS_CARGA } from "./CargaDiagnostico";
 import { newEventId, readMetaCookies, readUtm, track } from "@/lib/track";
 
 export function LeadForm() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<LeadErrors>({});
-  const [sending, setSending] = useState(false);
+  /** Con valor mientras se envía: los datos que muestra la pantalla de carga. */
+  const [carga, setCarga] = useState<{ rubro: string; provincia: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRefs = useRef<Array<HTMLHeadingElement | null>>([]);
@@ -60,7 +64,13 @@ export function LeadForm() {
     // Se conserva entre reintentos para que el servidor no guarde el lead dos veces.
     const eventId = (eventIdRef.current ??= newEventId());
 
-    setSending(true);
+    setCarga({
+      rubro: etiqueta("que_vende", values.que_vende),
+      provincia: etiqueta("provincia", values.provincia),
+    });
+    const top = form.getBoundingClientRect().top;
+    if (top < 80) form.scrollIntoView({ block: "start" });
+    const cargaMinima = new Promise((r) => setTimeout(r, MS_CARGA));
     try {
       const res = await fetch("/api/leads/", {
         method: "POST",
@@ -86,16 +96,15 @@ export function LeadForm() {
         },
         eventId,
       );
-      // Le damos un instante al Pixel/GA4 para salir antes de cambiar de página.
-      await new Promise((r) => setTimeout(r, 350));
+      guardarRespuestas(values);
+      // El evento ya salió; la carga le da tiempo al Pixel/GA4 antes de cambiar de página.
+      await Promise.all([cargaMinima, new Promise((r) => setTimeout(r, 350))]);
       window.location.assign(qualified ? "/gracias/" : "/gracias-taller/");
     } catch {
-      setSending(false);
+      setCarga(null);
       setFailed(true);
     }
   }
-
-  const describedBy = (name: string) => (errors[name] ? `${name}-error` : undefined);
 
   return (
     <form
@@ -115,112 +124,77 @@ export function LeadForm() {
       noValidate
       data-lead-form
     >
-      <div className="form__progress">
-        <p className="eyebrow muted" aria-live="polite">
-          Paso {step + 1} de {STEPS.length}
-        </p>
-        <div className="form__bar" aria-hidden="true">
-          <span style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
+      {carga && <CargaDiagnostico {...carga} />}
+
+      {/* Queda montado durante la carga: si el envío falla, no se pierde lo escrito. */}
+      <div className="form__cuerpo" hidden={carga !== null}>
+        <div className="form__progress">
+          <p className="eyebrow muted" aria-live="polite">
+            Paso {step + 1} de {STEPS.length}
+          </p>
+          <div className="form__bar" aria-hidden="true">
+            <span style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
+          </div>
         </div>
-      </div>
 
-      {STEPS.map((s, i) => (
-        <div key={s.title} className="form__step" hidden={i !== step}>
-          <h3
-            className="h3"
-            tabIndex={-1}
-            ref={(el) => {
-              headingRefs.current[i] = el;
-            }}
-          >
-            {s.title}
-          </h3>
-          {s.fields.map((f) =>
-            f.kind === "text" ? (
-              <div key={f.name} className="field" data-invalid={errors[f.name] ? "" : undefined}>
-                <label className="field__label" htmlFor={f.name}>
-                  {f.label}
-                </label>
-                <input
-                  id={f.name}
-                  name={f.name}
-                  type={f.type}
-                  inputMode={f.type === "tel" ? "tel" : undefined}
-                  className="field__input"
-                  autoComplete={f.autoComplete}
-                  defaultValue={f.defaultValue}
-                  required
-                  aria-invalid={!!errors[f.name]}
-                  aria-describedby={describedBy(f.name)}
-                />
-                {errors[f.name] && (
-                  <p id={`${f.name}-error`} className="field__error">
-                    {errors[f.name]}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <fieldset
-                key={f.name}
-                className="field"
-                data-invalid={errors[f.name] ? "" : undefined}
-                aria-describedby={describedBy(f.name)}
-              >
-                <legend className="field__label" style={{ marginBottom: 8 }}>
-                  {f.label}
-                </legend>
-                <div className="segmented">
-                  {f.options.map((o) => (
-                    <label key={o.value}>
-                      <input type="radio" name={f.name} value={o.value} required />
-                      <span>{o.label}</span>
-                    </label>
-                  ))}
-                </div>
-                {errors[f.name] && (
-                  <p id={`${f.name}-error`} className="field__error">
-                    {errors[f.name]}
-                  </p>
-                )}
-              </fieldset>
-            ),
-          )}
+        {STEPS.map((s, i) => (
+          <div key={s.title} className="form__step" hidden={i !== step}>
+            <h3
+              className="h3"
+              tabIndex={-1}
+              ref={(el) => {
+                headingRefs.current[i] = el;
+              }}
+            >
+              {s.title}
+            </h3>
+            {s.fields.map((f) => (
+              <CampoForm key={f.name} campo={f} error={errors[f.name]} />
+            ))}
+          </div>
+        ))}
+
+        {/* Campo trampa: las personas no lo ven; si viene lleno, es un bot. */}
+        <div className="form__extra" aria-hidden="true">
+          <input type="text" name="campo_extra" tabIndex={-1} autoComplete="off" />
         </div>
-      ))}
 
-      {/* Campo trampa: las personas no lo ven; si viene lleno, es un bot. */}
-      <div className="form__extra" aria-hidden="true">
-        <input type="text" name="campo_extra" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      <div style={{ display: "grid", gap: 16 }}>
-        <div className="form__nav">
-          {step > 0 && (
-            <button type="button" className="form__back" onClick={() => goTo(step - 1)}>
-              Atrás
+        <div style={{ display: "grid", gap: 16 }}>
+          <div className="form__nav">
+            {step > 0 && (
+              <button type="button" className="form__back" onClick={() => goTo(step - 1)}>
+                Atrás
+              </button>
+            )}
+            <button type="submit" className="btn btn--primary form__submit" disabled={carga !== null}>
+              {step < last ? "Siguiente" : "Pedir mi diagnóstico"}
             </button>
-          )}
-          <button type="submit" className="btn btn--primary form__submit" disabled={sending}>
-            {step < last ? "Siguiente" : sending ? "Enviando…" : "Enviar y agendar"}
-          </button>
+          </div>
+          <p className="form__status" data-type="error" role="alert">
+            {/* Directo: esta persona ya escribió sus datos. */}
+            {failed && (
+              <>
+                No pudimos enviar el formulario. Probá de nuevo o{" "}
+                <a className="link" href={waLink()} target="_blank" rel="noopener noreferrer">
+                  escribinos por WhatsApp
+                </a>
+                .
+              </>
+            )}
+          </p>
+          <p className="form__alt small muted">
+            ¿Preferís escribirnos?{" "}
+            <a
+              className="link form__wa"
+              href={waLink()}
+              data-wa="whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrí WhatsApp
+            </a>
+          </p>
         </div>
-        <p className="form__status" data-type="error" role="alert">
-          {failed && (
-            <>
-              No pudimos enviar el formulario. Probá de nuevo o{" "}
-              <a className="link" href={waLink()} target="_blank" rel="noopener noreferrer">
-                escribinos por WhatsApp
-              </a>
-              .
-            </>
-          )}
-        </p>
-        <p className="form__alt small muted">
-          ¿Preferís escribirnos?{" "}
-          <a className="link" href={waLink()} target="_blank" rel="noopener noreferrer">
-            Abrí WhatsApp
-          </a>
-        </p>
       </div>
     </form>
   );
