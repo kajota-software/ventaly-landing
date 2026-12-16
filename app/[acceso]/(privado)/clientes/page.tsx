@@ -2,10 +2,13 @@ import Link from "next/link";
 import { ESTADOS_CLIENTE } from "@/content/cliente";
 import { etiqueta } from "@/content/lead-form";
 import { exigirRuta, requirePermiso, rutaPanel } from "@/lib/auth";
+import { ACCESOS } from "@/content/portal";
+import { estadoAcceso } from "@/lib/acceso";
 import { faltantes } from "@/lib/clientes";
-import { clientes } from "@/lib/db";
+import { clientes, solicitudes, usuarios } from "@/lib/db";
 import { dinero } from "@/lib/dinero";
 import { fechaDia } from "@/lib/fecha";
+import { CorreosFallidos } from "./CorreosFallidos";
 
 export default async function Clientes({ params }: { params: Promise<{ acceso: string }> }) {
   await exigirRuta(params);
@@ -17,16 +20,27 @@ export default async function Clientes({ params }: { params: Promise<{ acceso: s
     .sort({ estado: 1, "datos.nombre": 1 })
     .collation({ locale: "es" })
     .toArray();
+  const [pendientes, cuentas] = await Promise.all([
+    (await solicitudes()).countDocuments({ estado: "pendiente" }),
+    (await usuarios()).distinct("cliente_id", { rol: "cliente" }),
+  ]);
+  const conCuenta = new Set(cuentas.map(String));
   const ruta = `${rutaPanel()}/clientes/`;
 
   return (
     <>
       <div className="detalle__top">
         <h1 className="panel__titulo">Clientes</h1>
-        <Link className="btn btn--dark" href={`${ruta}nuevo/`}>
-          Agregar cliente
-        </Link>
+        <div className="fila-botones">
+          <Link className="filtro" href={`${ruta}solicitudes/`}>
+            Solicitudes <span>{pendientes}</span>
+          </Link>
+          <Link className="btn btn--dark" href={`${ruta}nuevo/`}>
+            Agregar cliente
+          </Link>
+        </div>
       </div>
+      <CorreosFallidos />
       {lista.length === 0 ? (
         <p className="vacio">
           Todavía no hay clientes. Abrí un lead y tocá &ldquo;Convertir en cliente&rdquo;, o agregalo
@@ -51,6 +65,9 @@ export default async function Clientes({ params }: { params: Promise<{ acceso: s
                   <span className="lead__tags">
                     <span className="tag">
                       {ESTADOS_CLIENTE.find((e) => e.value === c.estado)?.label}
+                    </span>
+                    <span className="tag">
+                      Portal: {ACCESOS[estadoAcceso(c, conCuenta.has(String(c._id)))].toLowerCase()}
                     </span>
                     {faltan > 0 && (
                       <span className="tag">

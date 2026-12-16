@@ -69,6 +69,9 @@ Objetivo: que la persona agende un diagnóstico gratis de 20 minutos. Son 12 pre
 
 ## El panel interno
 
+> **Actualización, diciembre de 2026:** ya existen Inicio, Clientes, Finanzas, los avisos por correo y el portal de clientes
+> (información por aprobar, campañas, contratos e historial). Donde este documento diga lo contrario, vale el `README.md`.
+
 Está en una ruta oculta, con usuario y contraseña. Funciona en celular y escritorio.
 
 - **Lista de leads:** 25 por página, más recientes primero. Totales por estado, filtro por estado y por calificado o taller, búsqueda por nombre, negocio o WhatsApp.

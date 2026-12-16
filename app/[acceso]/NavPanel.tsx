@@ -4,19 +4,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { logout } from "./actions";
 
-export type Modulo = { titulo: string; enlaces: { href: string; label: string }[] };
+/** Sin título, los enlaces salen sueltos (portal de clientes). */
+export type Modulo = { titulo?: string; enlaces: { href: string; label: string }[] };
 
 /** Menú lateral en escritorio; en celular, barra superior con un menú que se despliega. */
 export function NavPanel({
   inicio,
   nombre,
   modulos,
+  salir,
 }: {
   inicio: string;
   nombre: string;
   modulos: Modulo[];
+  salir: () => Promise<void>;
 }) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
@@ -35,7 +37,7 @@ export function NavPanel({
       }}
     >
       <div className="lateral__barra">
-        <Link href={inicio} aria-label="Ir al inicio del panel" onClick={() => setAbierto(false)}>
+        <Link href={inicio} aria-label="Ir al inicio" onClick={() => setAbierto(false)}>
           <img src="/assets/logo/ventaly-logo-black.svg" alt="Ventaly" width={100} height={24} />
         </Link>
         <button
@@ -49,13 +51,15 @@ export function NavPanel({
         </button>
       </div>
       <div id="menu-panel" className="lateral__menu">
-        <nav aria-label="Módulos">
+        <nav aria-label="Secciones">
           {modulos.map((m, i) => (
-            <div key={m.titulo} className="modulo">
-              <p id={`modulo-${i}`} className="modulo__titulo">
-                {m.titulo}
-              </p>
-              <ul aria-labelledby={`modulo-${i}`}>
+            <div key={m.titulo ?? i} className="modulo">
+              {m.titulo && (
+                <p id={`modulo-${i}`} className="modulo__titulo">
+                  {m.titulo}
+                </p>
+              )}
+              <ul aria-labelledby={m.titulo ? `modulo-${i}` : undefined}>
                 {m.enlaces.map((e) => (
                   <li key={e.href}>
                     <Link
@@ -74,7 +78,7 @@ export function NavPanel({
         </nav>
         <div className="lateral__pie">
           <p className="small">{nombre}</p>
-          <form action={logout}>
+          <form action={salir}>
             <button type="submit" className="panel__salir">
               Cerrar sesión
             </button>

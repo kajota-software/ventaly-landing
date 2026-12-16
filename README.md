@@ -1,7 +1,7 @@
 # Ventaly · landing
 
 Next.js 16, CSS propio, sin Tailwind. La landing es estática; el servidor solo guarda
-el formulario en MongoDB y sirve el panel admin.
+el formulario en MongoDB y sirve el panel admin y el portal de clientes.
 
 ## Configuración
 
@@ -55,12 +55,28 @@ leads, pero no clientes ni finanzas. Reglas al agregar cosas:
 
 - Cada página y cada acción del panel empieza con `requirePermiso("...")` (`lib/auth.ts`). Se pregunta por
   un permiso, nunca por un rol.
-- `cliente` no puede entrar al panel interno. Su portal va en otra ruta, para no darles la dirección oculta,
-  y cada consulta tiene que filtrar por el cliente de la sesión, no por un id que venga del navegador.
+- `cliente` no puede entrar al panel interno; solo al portal.
+
+## Portal de clientes
+
+Se entra en `/clientes/ingresar/` (sin enlaces públicos y con `noindex`). La sesión va en otra cookie que la del panel.
+
+- **Regla principal:** cada página y acción de `app/clientes/` empieza con `requireCliente()` y filtra por el
+  `cliente_id` de la sesión, nunca por un id que venga del navegador. Las lecturas están en `lib/portal.ts` y
+  eligen qué campos salen: borradores, notas internas y notas de grabación no se envían.
+- **Acceso:** `lib/acceso.ts`. Los enlaces sirven una vez (invitación 7 días, contraseña olvidada 1 hora) y en la
+  colección `enlaces` solo se guarda su hash. Cambiar el correo de un cliente elimina su cuenta: hay que invitarlo de nuevo.
+- **Aprobaciones:** tarjetas y guiones son `piezas`. Cada cambio de contenido sube `version`; `aprobaciones` guarda
+  quién, cuándo y una copia de lo aprobado.
+- **Texto con formato:** siempre pasa por `limpiarHtml` (`content/texto-rico.ts`) antes de guardarse.
+- **Textos y opciones** (estados, fases, etapas, campos): `content/portal.ts`.
+- **Correos:** `lib/correo.ts`. Los que fallan quedan en `correos_fallidos` y se reenvían desde Clientes. Los avisos
+  llegan al correo de "Mi cuenta" y no incluyen la dirección del panel.
 
 ## Estructura
 
 - `app/(sitio)/` · páginas públicas: `/`, `/gracias`, `/gracias-taller`, `/privacidad`.
+- `app/clientes/` · portal de clientes.
 - `app/[acceso]/` · panel admin. `app/api/leads/` · recibe el formulario.
 - `app/globals.css` · estilos generales; `app/[acceso]/admin.css` · estilos del panel.
 - `content/lead-form.ts` · preguntas, validación y regla de calificado (landing, servidor y panel).
@@ -79,7 +95,7 @@ Calificado (inversión ≥ ₡200.000 y venta típica ≥ ₡30.000) → `/graci
 (`components/Resultado.tsx`), que sale de reglas fijas en `content/diagnostico.ts` con las respuestas guardadas en
 `sessionStorage`. Sesiones, precio y nota del taller: `content/taller.ts`.
 
-Al guardar un lead nuevo sale un aviso con Resend a `AVISOS_CORREO` (`lib/correo.ts`). Si falla, el lead igual
+Al guardar un lead nuevo sale un aviso con Resend al correo del admin, o a `AVISOS_CORREO` si no tiene (`lib/correo.ts`). Si falla, el lead igual
 queda guardado y el error aparece en los registros del servidor.
 
 ### Formulario corto de WhatsApp

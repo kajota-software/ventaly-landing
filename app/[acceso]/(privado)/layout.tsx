@@ -1,5 +1,6 @@
 import { paginaInicial, requirePermiso, rutaPanel } from "@/lib/auth";
 import { puede, type Permiso } from "@/lib/permisos";
+import { logout } from "../actions";
 import { NavPanel } from "../NavPanel";
 
 /** Menú del panel. Un módulo sin secciones permitidas no se muestra. */
@@ -44,7 +45,7 @@ export default async function PrivadoLayout({ children }: { children: React.Reac
 
   return (
     <div className="marco">
-      <NavPanel inicio={paginaInicial(u.rol)} nombre={u.nombre} modulos={modulos} />
+      <NavPanel inicio={paginaInicial(u.rol)} nombre={u.nombre} modulos={modulos} salir={logout} />
       <main className="panel__wrap panel__main">{children}</main>
     </div>
   );

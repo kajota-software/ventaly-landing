@@ -15,8 +15,9 @@ import {
 import { MAX_CLAVE, MIN_CLAVE, claveCorrecta, hashClave } from "@/lib/clave";
 import { leads, usuarios } from "@/lib/db";
 import { esEstado } from "@/lib/estados";
-import { texto, type Resultado } from "@/lib/form";
+import { fallo, listo, texto, type Resultado } from "@/lib/form";
 import { claveIp, dentroDelLimite, limpiarLimite } from "@/lib/limite";
+import { esCorreo } from "@/lib/validar";
 
 const MAX_INTENTOS = 5;
 const BLOQUEO_MIN = 15;
@@ -81,6 +82,21 @@ export async function agregarNota(id: string, form: FormData): Promise<void> {
     },
   );
   refresh();
+}
+
+/** A dónde le llegan los avisos a quien administra clientes. */
+export async function guardarCorreo(_prev: Resultado, form: FormData): Promise<Resultado> {
+  const u = await requirePermiso("clientes:editar");
+  const correo = texto(form, "correo", 200).toLowerCase();
+  if (correo && !esCorreo(correo)) return fallo("Revisá el correo.");
+  await (await usuarios()).updateOne(
+    { _id: u._id },
+    correo
+      ? { $set: { correo, actualizado_en: new Date() } }
+      : { $unset: { correo: "" }, $set: { actualizado_en: new Date() } },
+  );
+  refresh();
+  return listo("Guardado.");
 }
 
 export async function cambiarClave(_prev: Resultado, form: FormData): Promise<Resultado> {

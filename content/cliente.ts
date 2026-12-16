@@ -26,7 +26,7 @@ export const FICHA: { titulo: string; campos: CampoCliente[] }[] = [
   {
     titulo: "Negocio",
     campos: [
-      { name: "negocio", label: "Nombre del negocio e Instagram o web", requerido: true },
+      { name: "negocio", label: "Nombre del negocio", requerido: true },
       { name: "rubro", label: "Rubro", requerido: true, opcionesDe: "que_vende" },
       {
         name: "tipo_negocio",
@@ -36,6 +36,10 @@ export const FICHA: { titulo: string; campos: CampoCliente[] }[] = [
       },
       { name: "provincia", label: "Provincia", requerido: true, opcionesDe: "provincia" },
       { name: "zona", label: "Zona que cubre", ayuda: "Ej.: Escazú y Santa Ana" },
+      { name: "horario", label: "Horario" },
+      { name: "instagram", label: "Instagram" },
+      { name: "web", label: "Página web" },
+      { name: "servicios", label: "Qué vende", largo: true, ayuda: "Servicios o productos principales" },
       { name: "presupuesto_anuncios", label: "Presupuesto de anuncios al mes" },
     ],
   },

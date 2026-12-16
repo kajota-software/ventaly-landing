@@ -12,7 +12,8 @@ export type Permiso =
   | "clientes:ver"
   | "clientes:editar" // crear, editar y borrar clientes; convertir leads
   | "finanzas:ver" // inicio, contabilidad y pagos de cada cliente
-  | "finanzas:editar";
+  | "finanzas:editar"
+  | "portal:entrar"; // entrar a /clientes y ver solo lo propio
 
 export const PERMISOS = {
   /** Dueño de la agencia. */
@@ -27,11 +28,8 @@ export const PERMISOS = {
   ],
   /** Equipo de Ventaly. Sin clientes ni finanzas hasta que se decida qué puede ver. */
   empleado: ["panel:entrar", "leads:ver", "leads:editar"],
-  /**
-   * Clientes de la agencia. No entran al panel interno: cuando exista su portal,
-   * va en otra ruta y con permisos propios, limitados a sus datos.
-   */
-  cliente: [],
+  /** Clientes de la agencia. No entran al panel: tienen su portal en /clientes. */
+  cliente: ["portal:entrar"],
 } as const satisfies Record<string, readonly Permiso[]>;
 
 export type Rol = keyof typeof PERMISOS;

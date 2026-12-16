@@ -4,12 +4,15 @@ import { ObjectId } from "mongodb";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { CAMPOS, ESTADOS_CLIENTE } from "@/content/cliente";
-import { STEPS, etiqueta, soloDigitos } from "@/content/lead-form";
+import { etiqueta } from "@/content/lead-form";
+import { quitarCuenta } from "@/lib/acceso";
 import { requirePermiso, rutaPanel } from "@/lib/auth";
-import { clientes, leads, type Cliente } from "@/lib/db";
+import { correoLibre } from "@/lib/clientes";
+import { campanas, clientes, contratos, correosFallidos, historial, leads, piezas } from "@/lib/db";
 import { leerMonto } from "@/lib/dinero";
 import { diaDelMes, esDia, sumarMeses } from "@/lib/fecha";
 import { fallo, listo, texto, type Resultado } from "@/lib/form";
+import { esDuplicado, leerDatos } from "@/lib/validar";
 
 /** Plazo mínimo del servicio. */
 const MESES_CONTRATO = 3;
@@ -56,29 +59,51 @@ export async function convertirEnCliente(leadId: string): Promise<void> {
   redirect(`${base}/clientes/${cliente?._id}/`);
 }
 
-export async function guardarCliente(
+/** Ficha del negocio (pestaña Negocio). Si cambia el correo, la cuenta anterior deja de servir. */
+export async function guardarDatos(
   id: string,
   _prev: Resultado,
   form: FormData,
 ): Promise<Resultado> {
   await requirePermiso("clientes:editar");
-
-  const datos: Record<string, string> = {};
-  for (const c of CAMPOS) {
-    const v = texto(form, c.name, c.largo ? 4000 : 200);
-    const opciones = STEPS.flatMap((s) => s.fields).find((f) => f.name === c.opcionesDe);
-    if (v && opciones?.kind === "choice" && !opciones.options.some((o) => o.value === v)) {
-      return fallo(`Revisá el campo "${c.label}".`);
-    }
-    datos[c.name] = v;
-  }
+  const { datos, error } = leerDatos(form, CAMPOS);
+  if (error) return fallo(error);
   if (!datos.nombre || !datos.negocio) return fallo("Escribí al menos el nombre y el negocio.");
-  const digitos = soloDigitos(datos.whatsapp);
-  if (digitos && digitos !== "506" && (digitos.length < 8 || digitos.length > 15)) {
-    return fallo("Revisá el WhatsApp.");
+
+  const col = await clientes();
+  const actual = ObjectId.isValid(id) ? await col.findOne({ _id: new ObjectId(id) }) : null;
+  if (!actual) return fallo("Este cliente ya no existe.");
+  if (!(await correoLibre(datos.correo, actual._id))) return fallo("Ese correo ya lo usa otra cuenta.");
+
+  const otroCorreo = (actual.datos.correo ?? "") !== datos.correo;
+  try {
+    await col.updateOne(
+      { _id: actual._id },
+      {
+        $set: { datos, actualizado_en: new Date() },
+        ...(otroCorreo && { $unset: { "acceso.invitado_en": "" } }),
+      },
+    );
+  } catch (e) {
+    if (esDuplicado(e)) return fallo("Ese correo ya lo usa otra cuenta.");
+    throw e;
   }
-  if (digitos.length < 8) datos.whatsapp = "";
-  if (datos.correo && !/^\S+@\S+\.\S+$/.test(datos.correo)) return fallo("Revisá el correo.");
+  const habiaCuenta = otroCorreo && (await quitarCuenta(actual._id));
+  refresh();
+  return listo(
+    habiaCuenta
+      ? "Guardado. Como cambió el correo, enviale una invitación nueva desde Acceso."
+      : "Guardado.",
+  );
+}
+
+/** Estado, mensualidad y fechas (pestaña Resumen). */
+export async function guardarServicio(
+  id: string,
+  _prev: Resultado,
+  form: FormData,
+): Promise<Resultado> {
+  await requirePermiso("clientes:editar");
 
   const estado = texto(form, "estado");
   if (!ESTADOS_CLIENTE.some((e) => e.value === estado)) return fallo("Elegí un estado.");
@@ -98,37 +123,41 @@ export async function guardarCliente(
 
   const col = await clientes();
   const actual = ObjectId.isValid(id) ? await col.findOne({ _id: new ObjectId(id) }) : null;
-  if (id !== "nuevo" && !actual) return fallo("Este cliente ya no existe.");
+  if (!actual) return fallo("Este cliente ya no existe.");
 
-  const ahora = new Date();
   const cambios = {
-    datos,
     estado,
     mensualidad,
     moneda: texto(form, "moneda") === "USD" ? ("USD" as const) : ("CRC" as const),
     ...fechas,
     // Solo cambia si se tocó la fecha: si no, un 31 guardado en febrero pasaría a 28.
     dia_pago:
-      actual && actual.proximo_pago === fechas.proximo_pago
+      actual.proximo_pago === fechas.proximo_pago
         ? actual.dia_pago
         : fechas.proximo_pago
           ? diaDelMes(fechas.proximo_pago)
           : null,
-    actualizado_en: ahora,
+    actualizado_en: new Date(),
   };
-
-  if (actual) {
-    await col.updateOne({ _id: actual._id }, { $set: cambios });
-    refresh();
-    return listo("Guardado.");
-  }
-  const nuevo: Cliente = { ...cambios, creado_en: ahora };
-  const { insertedId } = await col.insertOne(nuevo);
-  redirect(`${rutaPanel()}/clientes/${insertedId}/`);
+  await col.updateOne({ _id: actual._id }, { $set: cambios });
+  refresh();
+  return listo("Guardado.");
 }
 
 export async function borrarCliente(id: string): Promise<void> {
   await requirePermiso("clientes:editar");
-  if (ObjectId.isValid(id)) await (await clientes()).deleteOne({ _id: new ObjectId(id) });
+  if (ObjectId.isValid(id)) {
+    const cliente_id = new ObjectId(id);
+    // Primero el acceso: que no quede una cuenta abierta si algo de lo demás falla.
+    await quitarCuenta(cliente_id);
+    await (await clientes()).deleteOne({ _id: cliente_id });
+    await Promise.all([
+      (await piezas()).deleteMany({ cliente_id }),
+      (await campanas()).deleteMany({ cliente_id }),
+      (await contratos()).deleteMany({ cliente_id }),
+      (await historial()).deleteMany({ cliente_id }),
+      (await correosFallidos()).deleteMany({ "mensaje.cliente_id": cliente_id }),
+    ]);
+  }
   redirect(`${rutaPanel()}/clientes/`);
 }
