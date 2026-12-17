@@ -3,6 +3,8 @@ import { MongoClient, type Db, type ObjectId, type CreateIndexesOptions } from "
 import type { TipoMovimiento } from "@/content/contabilidad";
 import type { TipoOrigen } from "@/content/lead-form";
 import type { Accion, EstadoContrato, EstadoPieza, Etapa } from "@/content/portal";
+import type { ConfigCotizacion, EntradaCotizacion, Extra, ResultadoCotizacion, Tarea } from "./cotizaciones/cotizacion-calculo";
+import type { DatosPdf, TEXTOS_INICIALES } from "./cotizaciones/cotizacion-pdf";
 import type { Moneda } from "./dinero";
 import type { Rol } from "./permisos";
 
@@ -206,6 +208,51 @@ export type Servicio = {
   actualizado_en: Date;
 };
 
+/** Lo que se escribe en el PDF además de los números. */
+export type TextosCotizacion = typeof TEXTOS_INICIALES & Pick<DatosPdf, "forma_pago" | "firma">;
+
+export type EstadoCotizacion = "borrador" | "enviada" | "aceptada" | "rechazada";
+
+export type Cotizacion = {
+  _id?: ObjectId;
+  /** COT-2026-001. Las versiones comparten el número. */
+  numero: string;
+  version: number;
+  estado: EstadoCotizacion;
+  lead_id?: ObjectId;
+  cliente_id?: ObjectId;
+  negocio: string;
+  contacto: string;
+  whatsapp: string;
+  servicio: string;
+  situacion: string;
+  entrada: EntradaCotizacion;
+  /** Copias: al enviar quedan fijas, aunque después cambien los Ajustes. */
+  config: ConfigCotizacion;
+  textos: TextosCotizacion;
+  resultado: ResultadoCotizacion;
+  notas_internas: string;
+  motivo_rechazo: string;
+  creado_en: Date;
+  actualizado_en: Date;
+  enviada_en: Date | null;
+  vence_en: Date | null;
+  respondida_en: Date | null;
+  creado_por: { id: ObjectId; nombre: string };
+};
+
+/** Un solo documento. */
+export type AjustesCotizacion = {
+  _id: string;
+  config: ConfigCotizacion;
+  tareas: Tarea[];
+  extras: Extra[];
+  textos: TextosCotizacion;
+  actualizado_en: Date;
+};
+
+type Contador = { _id: string; n: number };
+
 type Limite = { _id: string; n: number; expira: Date };
 
 // En desarrollo el módulo se recarga con cada cambio: guardamos la conexión en
@@ -259,6 +306,9 @@ async function conectar(): Promise<Db> {
     indice("campanas", { cliente_id: 1, creado_en: -1 }),
     indice("contratos", { cliente_id: 1, creado_en: -1 }),
     indice("historial", { cliente_id: 1, creado_en: -1 }),
+    indice("cotizaciones", { numero: 1, version: 1 }, { unique: true }),
+    indice("cotizaciones", { estado: 1, creado_en: -1 }),
+    indice("cotizaciones", { lead_id: 1 }),
     indice("limites", { expira: 1 }, { expireAfterSeconds: 0 }),
   ]);
   return db;
@@ -294,6 +344,18 @@ export async function usuarios() {
 
 export async function sesiones() {
   return (await getDb()).collection<Sesion>("sesiones");
+}
+
+export async function cotizaciones() {
+  return (await getDb()).collection<Cotizacion>("cotizaciones");
+}
+
+export async function ajustesCotizacion() {
+  return (await getDb()).collection<AjustesCotizacion>("ajustes_cotizacion");
+}
+
+export async function contadores() {
+  return (await getDb()).collection<Contador>("contadores");
 }
 
 export async function limites() {

@@ -4,6 +4,10 @@ import { config } from "./site.config";
 const nextConfig: NextConfig = {
   // La landing se genera estática al compilar; solo /api/leads y el panel corren en el servidor.
   trailingSlash: true,
+  // El PDF lee sus fuentes del disco: sin esto, Vercel no las sube y solo funciona en la computadora.
+  outputFileTracingIncludes: {
+    "/*/cotizaciones/*/pdf": ["./lib/cotizaciones/fuentes/*.ttf"],
+  },
   // Se activa con REDIRIGIR_A_DOMINIO=1 cuando el dominio propio ya funcione. Es permanente:
   // los navegadores la recuerdan, así que no conviene prenderla antes.
   async redirects() {

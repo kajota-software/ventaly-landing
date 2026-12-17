@@ -57,6 +57,21 @@ leads, pero no clientes ni finanzas. Reglas al agregar cosas:
   un permiso, nunca por un rol.
 - `cliente` no puede entrar al panel interno; solo al portal.
 
+## Cotizaciones
+
+Panel → Cotizaciones. Solo `admin` (`cotizaciones:ver` y `cotizaciones:editar`). Pruebas: `npm test`.
+
+- `lib/cotizaciones/cotizacion-calculo.ts` · fórmulas, las mismas en la pantalla y en el servidor. El servidor siempre
+  recalcula; `leer.ts` revisa lo que llega del navegador.
+- `lib/cotizaciones/cotizacion-pdf.tsx` · el PDF. Los datos pasan siempre por `armarDatosPdf`, que deja afuera horas y
+  margen. Se genera en cada visita y no se guarda.
+- `lib/cotizaciones/fuentes/` · Geist con el símbolo ₡, creadas con `scripts/crear-fuentes.py`. Van en
+  `outputFileTracingIncludes` (`next.config.ts`): sin eso, el PDF falla en Vercel.
+- Un borrador usa los Ajustes de hoy. Al enviarla se congelan precios y textos; para cambiarla se crea otra versión con
+  el mismo número. "Vencida" no se guarda: se calcula.
+- Colecciones: `cotizaciones`, `ajustes_cotizacion` (un documento) y `contadores` (consecutivo por año).
+- Al aceptar se puede crear el cliente. Los pagos futuros quedan en sus notas, no en `movimientos`, que es solo dinero recibido.
+
 ## Portal de clientes
 
 Se entra en `/clientes/ingresar/` (sin enlaces públicos y con `noindex`). La sesión va en otra cookie que la del panel.

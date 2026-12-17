@@ -22,6 +22,7 @@ const dia = new Intl.DateTimeFormat("es-CR", {
 });
 const mesLargo = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric", timeZone: "UTC" });
 const mesCorto = new Intl.DateTimeFormat("es-CR", { month: "short", timeZone: "UTC" });
+const largo = new Intl.DateTimeFormat("es-CR", { dateStyle: "long", timeZone: ZONA });
 const iso = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }); // en-CA = AAAA-MM-DD
 
 const utc = (d: string) => new Date(`${d}T00:00:00Z`);
@@ -32,6 +33,16 @@ export function fecha(d: Date): string {
 
 export function hoy(): string {
   return iso.format(new Date());
+}
+
+/** "17 de diciembre de 2026" */
+export function fechaLarga(d: Date): string {
+  return largo.format(d);
+}
+
+/** Último instante, en Costa Rica, del día que cae dentro de `dias` días. */
+export function finDelDia(dias: number, desde = new Date()): Date {
+  return new Date(`${iso.format(new Date(desde.getTime() + dias * 86_400_000))}T23:59:59-06:00`);
 }
 
 export function esDia(v: string): boolean {

@@ -17,7 +17,7 @@ import {
 import { MAX_RICO, limpiarHtml } from "@/content/texto-rico";
 import { crearEnlace, cuentaDe } from "@/lib/acceso";
 import { cerrarTodasLasSesiones, requirePermiso, rutaPanel } from "@/lib/auth";
-import { correoLibre } from "@/lib/clientes";
+import { clienteNuevo, correoLibre } from "@/lib/clientes";
 import { enviar, enviarInvitacion } from "@/lib/correo";
 import {
   campanas,
@@ -71,22 +71,6 @@ const NUEVO = [
   { name: "correo", label: "Correo", tipo: "email" as const },
   { name: "whatsapp", label: "WhatsApp" },
 ];
-
-function clienteNuevo(datos: Record<string, string>): Cliente {
-  const ahora = new Date();
-  return {
-    datos,
-    estado: "activo",
-    mensualidad: null,
-    moneda: "CRC",
-    fecha_inicio: "",
-    proximo_pago: "",
-    fin_contrato: "",
-    dia_pago: null,
-    creado_en: ahora,
-    actualizado_en: ahora,
-  };
-}
 
 export async function crearCliente(_prev: Resultado, form: FormData): Promise<Resultado> {
   const u = await requirePermiso("clientes:editar");

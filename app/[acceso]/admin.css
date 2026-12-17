@@ -1017,3 +1017,244 @@ fieldset:disabled .editor {
     margin: 0;
   }
 }
+
+/* ---------- Cotizaciones ---------- */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.cotizador {
+  display: grid;
+  gap: 24px;
+  margin-top: 8px;
+}
+.cotizador__form {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+.cotizador .filtros {
+  margin-top: 0;
+}
+.cotizador .grupo > .filtro,
+.ajustes .grupo > .filtro {
+  justify-self: start;
+}
+.a-mano {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface-soft);
+}
+.a-mano .field {
+  width: 100%;
+}
+.renglones {
+  border-top: 1px solid var(--line);
+}
+.renglon {
+  display: grid;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.renglon[data-apagado] .renglon__nombre {
+  color: var(--muted);
+}
+.renglon__nombre {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.renglon__numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.renglon .borrar {
+  justify-self: start;
+}
+.renglon .mas {
+  margin-top: 0;
+}
+.cotizador textarea.field__input {
+  height: auto;
+  padding-block: 12px;
+  resize: vertical;
+}
+.precio {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.precio dt {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+.precio dd {
+  font-family: var(--font-mono);
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.precio > :last-child dd {
+  font-size: 1rem;
+}
+.resumen__titulo,
+.solo-para-mi h3 {
+  margin-top: 20px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.solo-para-mi {
+  margin-top: 24px;
+}
+.solo-para-mi h3 {
+  margin-top: 0;
+}
+.calendario {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+}
+.calendario li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.calendario small {
+  display: block;
+  color: var(--muted);
+}
+.calendario .num {
+  flex-shrink: 0;
+}
+.alertas {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: var(--fs-small);
+}
+.alertas [data-nivel="bloquea"] {
+  color: #b42318;
+}
+.incluye {
+  margin-top: 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+.incluye li + li {
+  margin-top: 4px;
+}
+.texto-notas {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cotizacion__botones {
+  margin-top: 20px;
+}
+.cotizacion__respuesta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin-top: 20px;
+}
+.cotizacion__respuesta .ficha,
+.cotizacion__respuesta .mas {
+  margin-top: 0;
+}
+.cotizacion__respuesta .ficha__pie {
+  gap: 0;
+}
+.compartir {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 320px;
+}
+/* En el celular el resumen va pegado abajo y se abre con un toque. */
+.resumen {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(var(--gutter) * -1);
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.resumen__boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px var(--gutter);
+  border: 0;
+  background: none;
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+}
+.resumen__boton span:last-child {
+  flex-shrink: 0;
+  text-decoration: underline;
+}
+.resumen__cuerpo {
+  display: none;
+  max-height: 65dvh;
+  padding: 0 var(--gutter) 24px;
+  overflow-y: auto;
+}
+.resumen[data-abierto] .resumen__cuerpo {
+  display: block;
+}
+@media (min-width: 820px) {
+  .renglon {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: center;
+  }
+  .renglon:has(.renglon__nombre .field) {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: start;
+  }
+  .renglon--texto,
+  .renglon--texto:has(.field) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-mano {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1180px) {
+  .cotizador {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 48px;
+    align-items: start;
+  }
+  .resumen {
+    top: 24px;
+    bottom: auto;
+    max-height: calc(100dvh - 48px);
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow-y: auto;
+  }
+  .resumen__boton {
+    display: none;
+  }
+  .resumen__cuerpo {
+    display: block;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+  }
+}

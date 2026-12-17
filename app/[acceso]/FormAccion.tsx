@@ -11,11 +11,13 @@ export function FormAccion({
   accion,
   boton,
   limpiar = false,
+  clase = "btn--primary",
   children,
 }: {
   accion: (prev: Resultado, form: FormData) => Promise<Resultado>;
   boton: string;
   limpiar?: boolean;
+  clase?: "btn--primary" | "btn--dark";
   children: React.ReactNode;
 }) {
   const [version, setVersion] = useState(0);
@@ -36,7 +38,7 @@ export function FormAccion({
     >
       <Fragment key={version}>{children}</Fragment>
       <div className="ficha__pie">
-        <button type="submit" className="btn btn--primary" disabled={pending}>
+        <button type="submit" className={`btn ${clase}`} disabled={pending}>
           {pending ? "Guardando…" : boton}
         </button>
         <p role="status" className={resultado && !resultado.ok ? "field__error" : "small"}>

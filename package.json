@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test lib/cotizaciones/*.test.ts",
     "admin": "node --env-file=.env scripts/admin.mjs"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "mongodb": "^7.10.0",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -22,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

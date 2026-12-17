@@ -4,11 +4,10 @@ import { ObjectId } from "mongodb";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { CAMPOS, ESTADOS_CLIENTE } from "@/content/cliente";
-import { etiqueta } from "@/content/lead-form";
 import { quitarCuenta } from "@/lib/acceso";
 import { requirePermiso, rutaPanel } from "@/lib/auth";
-import { correoLibre } from "@/lib/clientes";
-import { campanas, clientes, contratos, correosFallidos, historial, leads, piezas } from "@/lib/db";
+import { clienteNuevo, correoLibre, datosDeLead } from "@/lib/clientes";
+import { campanas, clientes, contratos, correosFallidos, cotizaciones, historial, leads, piezas } from "@/lib/db";
 import { leerMonto } from "@/lib/dinero";
 import { diaDelMes, esDia, sumarMeses } from "@/lib/fecha";
 import { fallo, listo, texto, type Resultado } from "@/lib/form";
@@ -27,35 +26,12 @@ export async function convertirEnCliente(leadId: string): Promise<void> {
   const lead = await colLeads.findOne({ _id });
   if (!lead) redirect(`${base}/leads/`);
 
-  const r = lead.respuestas;
-  const ahora = new Date();
   const cliente = await (await clientes()).findOneAndUpdate(
     { lead_id: _id },
-    {
-      $setOnInsert: {
-        datos: {
-          nombre: r.nombre,
-          whatsapp: r.whatsapp,
-          // Un lead del formulario corto no trae todo: lo vacío se marca como pendiente.
-          negocio: r.negocio ?? "",
-          rubro: r.que_vende ?? "",
-          provincia: r.provincia ?? "",
-          presupuesto_anuncios: etiqueta("inversion", r.inversion ?? ""),
-        },
-        estado: "activo",
-        mensualidad: null,
-        moneda: "CRC",
-        fecha_inicio: "",
-        proximo_pago: "",
-        fin_contrato: "",
-        dia_pago: null,
-        creado_en: ahora,
-        actualizado_en: ahora,
-      },
-    },
+    { $setOnInsert: clienteNuevo(datosDeLead(lead)) },
     { upsert: true, returnDocument: "after" },
   );
-  await colLeads.updateOne({ _id }, { $set: { estado: "ganado", actualizado_en: ahora } });
+  await colLeads.updateOne({ _id }, { $set: { estado: "ganado", actualizado_en: new Date() } });
   redirect(`${base}/clientes/${cliente?._id}/`);
 }
 
@@ -157,6 +133,8 @@ export async function borrarCliente(id: string): Promise<void> {
       (await contratos()).deleteMany({ cliente_id }),
       (await historial()).deleteMany({ cliente_id }),
       (await correosFallidos()).deleteMany({ "mensaje.cliente_id": cliente_id }),
+      // La cotización se conserva: es historia de ventas.
+      (await cotizaciones()).updateMany({ cliente_id }, { $unset: { cliente_id: "" } }),
     ]);
   }
   redirect(`${rutaPanel()}/clientes/`);

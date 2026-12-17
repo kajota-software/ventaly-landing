@@ -16,6 +16,7 @@ const MODULOS: {
     titulo: "Ventas",
     secciones: [
       { ruta: "leads", label: "Leads", permiso: "leads:ver" },
+      { ruta: "cotizaciones", label: "Cotizaciones", permiso: "cotizaciones:ver" },
       { ruta: "clientes", label: "Clientes", permiso: "clientes:ver" },
     ],
   },

@@ -13,6 +13,8 @@ export type Permiso =
   | "clientes:editar" // crear, editar y borrar clientes; convertir leads
   | "finanzas:ver" // inicio, contabilidad y pagos de cada cliente
   | "finanzas:editar"
+  | "cotizaciones:ver"
+  | "cotizaciones:editar" // crear, enviar, aceptar y cambiar los ajustes
   | "portal:entrar"; // entrar a /clientes y ver solo lo propio
 
 export const PERMISOS = {
@@ -25,6 +27,8 @@ export const PERMISOS = {
     "clientes:editar",
     "finanzas:ver",
     "finanzas:editar",
+    "cotizaciones:ver",
+    "cotizaciones:editar",
   ],
   /** Equipo de Ventaly. Sin clientes ni finanzas hasta que se decida qué puede ver. */
   empleado: ["panel:entrar", "leads:ver", "leads:editar"],
